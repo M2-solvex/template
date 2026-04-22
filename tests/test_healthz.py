@@ -1,0 +1,13 @@
+"""Smoke test so CI is green from day one."""
+
+from fastapi.testclient import TestClient
+
+from PROJECT_NAME_SNAKE.app import app
+
+client = TestClient(app)
+
+
+def test_healthz() -> None:
+    r = client.get("/healthz")
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok"}

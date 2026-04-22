@@ -1,0 +1,35 @@
+name: Claude PR Review
+
+on:
+  pull_request:
+    types: [labeled, opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  review:
+    if: >
+      github.event.action != 'labeled' ||
+      contains(github.event.label.name, 'needs-review')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Claude review
+        uses: anthropics/claude-code-action@beta
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Keep reviews focused: correctness, tests, and the repo's CLAUDE.md rules.
+          prompt: |
+            Revisa este PR. Prioriza en este orden:
+            1. Correctitud y tests (¿pasa CI? ¿hay cobertura?).
+            2. Cumplimiento de las reglas del `CLAUDE.md` de la raíz.
+            3. Simplicidad (no sobre-ingeniería, no dependencias exóticas).
+            4. Riesgos de seguridad obvios (inyección, secretos, CORS).
+            Escribe comentarios concretos, en castellano, con enlaces a
+            `file:line`. Si todo bien, aprueba con una frase.
